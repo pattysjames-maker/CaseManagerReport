@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weekly Caseload Roster – SwitchPoint CRC</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap');
+
+  :root {
+    --navy:      #1B3A5C;
+    --blue:      #2E6DA4;
+    --mid-blue:  #4A90C4;
+    --sky:       #D6E8F7;
+    --sky-light: #EFF6FB;
+    --green:     #2A7A4F;
+    --green-lt:  #E6F4ED;
+    --amber:     #B45309;
+    --amber-lt:  #FEF3C7;
+    --red:       #B91C1C;
+    --red-lt:    #FEE2E2;
+    --gray-50:   #FAFBFD;
+    --gray-100:  #F3F6FA;
+    --gray-200:  #E8EDF5;
+    --gray-300:  #C8D3E6;
+    --gray-500:  #6B7A99;
+    --gray-700:  #374151;
+    --gray-900:  #111827;
+    --white:     #FFFFFF;
+    --row-a:     #F8FBFF;
+    --row-b:     #FFFFFF;
+    --shadow-lg: 0 8px 32px rgba(27,58,92,0.14);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(160deg, #0f2540 0%, #1B3A5C 50%, #2E6DA4 100%);
+    min-height: 100vh;
+    padding: 0 0 80px;
+    color: var(--gray-900);
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    background: rgba(15,37,64,0.97);
+    border-bottom: 3px solid var(--mid-blue);
+    padding: 18px 28px;
+    display: flex; align-items: center; gap: 16px;
+    position: sticky; top: 0; z-index: 200;
+    backdrop-filter: blur(8px);
+  }
+  .header-badge {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--mid-blue), var(--navy));
+    border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    font-size: 20px; border: 1.5px solid rgba(74,144,196,0.4); flex-shrink: 0;
+  }
+  .header-text h1 { font-family: 'DM Serif Display', serif; font-size: 1.2rem; color: var(--white); line-height: 1.1; }
+  .header-text p  { font-size: 0.75rem; color: var(--mid-blue); font-weight: 500; letter-spacing: 0.04em; margin-top: 2px; }
+  .header-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .header-pill {
+    background: rgba(46,109,164,0.2); border: 1px solid rgba(74,144,196,0.3);
+    border-radius: 20px; padding: 4px 12px; font-size: 0.7rem;
+    color: var(--sky); font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .client-counter {
+    background: var(--mid-blue); color: white; border-radius: 20px;
+    padding: 4px 14px; font-size: 0.78rem; font-weight: 700;
+  }
+
+  /* ── WRAPPER ── */
+  .wrapper { max-width: 1400px; margin: 28px auto 0; padding: 0 16px; }
+
+  /* ── PROGRESS ── */
+  .progress-wrap { margin-bottom: 20px; }
+  .progress-label { font-size: 0.72rem; color: rgba(255,255,255,0.6); font-weight: 500; margin-bottom: 6px; text-align: right; }
+  .progress-track { background: rgba(255,255,255,0.12); border-radius: 100px; height: 5px; overflow: hidden; }
+  .progress-fill  { height: 100%; background: linear-gradient(90deg, var(--mid-blue), #5BB8F5); border-radius: 100px; transition: width 0.3s ease; width: 0%; }
+
+  /* ── BANNERS ── */
+  .banner { display: none; border-radius: 12px; padding: 16px 20px; margin-bottom: 16px; font-weight: 600; font-size: 0.9rem; }
+  .banner.show { display: block; }
+  .banner.success { background: var(--green); color: white; }
+  .banner.error   { background: var(--red-lt); border: 2px solid var(--red); color: var(--red); }
+
+  /* ── TOP INFO CARD ── */
+  .info-card {
+    background: var(--white); border-radius: 14px; box-shadow: var(--shadow-lg);
+    margin-bottom: 20px; overflow: hidden;
+  }
+  .info-card-header {
+    background: linear-gradient(90deg, var(--navy), #234d7a);
+    padding: 14px 22px; display: flex; align-items: center; gap: 10px;
+  }
+  .info-card-header h2 { font-size: 0.9rem; font-weight: 600; color: white; }
+  .info-card-body { padding: 20px 22px; }
+
+  .top-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px;
+  }
+  @media (max-width: 900px) { .top-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  .field-group { display: flex; flex-direction: column; gap: 5px; }
+  .field-group label {
+    font-size: 0.7rem; font-weight: 700; color: var(--navy);
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .field-group input, .field-group select {
+    border: 1.5px solid var(--gray-300); border-radius: 7px;
+    padding: 8px 11px; font-size: 0.88rem; font-family: 'Inter', sans-serif;
+    color: var(--gray-900); background: var(--gray-100);
+    transition: border-color 0.2s, box-shadow 0.2s; width: 100%;
+  }
+  .field-group input:focus, .field-group select:focus {
+    outline: none; border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(46,109,164,0.14); background: white;
+  }
+  .field-group input[readonly] { background: var(--gray-200); color: var(--gray-500); cursor: not-allowed; }
+  .field-group input.invalid, .field-group select.invalid { border-color: var(--red); background: var(--red-lt); }
+  .req { color: var(--red); }
+
+  /* ── TABLE CARD ── */
+  .table-card {
+    background: var(--white); border-radius: 14px; box-shadow: var(--shadow-lg);
+    overflow: hidden; margin-bottom: 20px;
+  }
+  .table-card-header {
+    background: linear-gradient(90deg, var(--navy), #234d7a);
+    padding: 14px 22px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .table-card-header h2 { font-size: 0.9rem; font-weight: 600; color: white; }
+  .table-card-header span { font-size: 0.75rem; color: rgba(255,255,255,0.55); }
+
+  /* ── ROSTER TABLE ── */
+  .table-scroll { overflow-x: auto; }
+  table.roster {
+    width: 100%; border-collapse: collapse; min-width: 1200px;
+  }
+
+  /* Column header */
+  table.roster thead tr {
+    background: var(--navy);
+  }
+  table.roster thead th {
+    padding: 10px 8px; font-size: 0.65rem; font-weight: 700;
+    color: rgba(255,255,255,0.85); text-transform: uppercase;
+    letter-spacing: 0.05em; text-align: left; white-space: nowrap;
+    border-right: 1px solid rgba(255,255,255,0.08);
+  }
+  table.roster thead th:first-child { padding-left: 14px; border-radius: 0; min-width: 36px; }
+
+  /* Group header rows */
+  table.roster thead tr.group-header th {
+    background: #234d7a; font-size: 0.6rem; color: var(--sky);
+    padding: 5px 8px; letter-spacing: 0.06em;
+  }
+
+  /* Body rows */
+  table.roster tbody tr { border-bottom: 1px solid var(--gray-200); }
+  table.roster tbody tr:nth-child(odd)  { background: var(--row-a); }
+  table.roster tbody tr:nth-child(even) { background: var(--row-b); }
+  table.roster tbody tr:hover { background: var(--sky-light); }
+
+  table.roster tbody td {
+    padding: 5px 5px; vertical-align: top;
+    border-right: 1px solid var(--gray-200);
+  }
+  table.roster tbody td:first-child { padding-left: 10px; font-size: 0.75rem; font-weight: 700; color: var(--navy); vertical-align: middle; min-width: 28px; text-align: center; }
+
+  /* Inputs inside table */
+  table.roster input[type="text"],
+  table.roster input[type="date"],
+  table.roster input[type="time"],
+  table.roster input[type="number"] {
+    border: 1.5px solid var(--gray-200); border-radius: 5px;
+    padding: 5px 7px; font-size: 0.8rem; font-family: 'Inter', sans-serif;
+    color: var(--gray-900); background: transparent; width: 100%;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  table.roster input:focus {
+    outline: none; border-color: var(--blue);
+    background: white; box-shadow: 0 0 0 2px rgba(46,109,164,0.12);
+  }
+  table.roster input.invalid { border-color: var(--red); background: var(--red-lt); }
+
+  table.roster select {
+    border: 1.5px solid var(--gray-200); border-radius: 5px;
+    padding: 5px 4px; font-size: 0.75rem; font-family: 'Inter', sans-serif;
+    color: var(--gray-900); background: transparent; width: 100%;
+    transition: border-color 0.15s;
+    -webkit-appearance: auto;
+  }
+  table.roster select:focus { outline: none; border-color: var(--blue); background: white; }
+  table.roster select.invalid { border-color: var(--red); background: var(--red-lt); }
+
+  table.roster textarea {
+    border: 1.5px solid var(--gray-200); border-radius: 5px;
+    padding: 5px 7px; font-size: 0.78rem; font-family: 'Inter', sans-serif;
+    color: var(--gray-900); background: transparent; width: 100%;
+    resize: vertical; min-height: 56px;
+    transition: border-color 0.15s;
+  }
+  table.roster textarea:focus { outline: none; border-color: var(--blue); background: white; }
+  table.roster textarea.invalid { border-color: var(--red); background: var(--red-lt); }
+
+  /* Column width classes */
+  .col-num   { width: 34px; }
+  .col-hmis  { width: 90px; }
+  .col-name  { width: 90px; }
+  .col-hsg   { width: 108px; }
+  .col-date  { width: 110px; }
+  .col-time  { width: 82px; }
+  .col-dur   { width: 62px; }
+  .col-meth  { width: 130px; }
+  .col-rslt  { width: 148px; }
+  .col-eng   { width: 130px; }
+  .col-risk  { width: 108px; }
+  .col-chng  { width: 108px; }
+  .col-svc   { width: 200px; }
+  .col-barr  { width: 200px; }
+  .col-goal  { width: 160px; }
+  .col-next  { width: 110px; }
+  .col-notes { width: 180px; }
+  .col-patty { width: 160px; }
+
+  /* ── ADD/REMOVE ROW ── */
+  .add-row-btn {
+    background: none; border: 2px dashed var(--gray-300); border-radius: 8px;
+    color: var(--blue); font-size: 0.82rem; font-weight: 600; font-family: 'Inter', sans-serif;
+    padding: 10px; width: 100%; cursor: pointer; margin: 8px 0 4px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .add-row-btn:hover { background: var(--sky-light); border-color: var(--blue); }
+
+  .remove-btn {
+    background: none; border: none; cursor: pointer; color: var(--gray-300);
+    font-size: 0.9rem; padding: 2px 4px; border-radius: 4px;
+    transition: color 0.15s;
+    display: block; margin: 0 auto;
+  }
+  .remove-btn:hover { color: var(--red); }
+
+  /* ── SUBMIT ZONE ── */
+  .submit-zone {
+    background: rgba(255,255,255,0.08); border: 1.5px solid rgba(255,255,255,0.15);
+    border-radius: 16px; padding: 28px; text-align: center; margin-top: 4px;
+  }
+  .submit-zone p { color: rgba(255,255,255,0.7); font-size: 0.85rem; margin-bottom: 18px; line-height: 1.5; }
+  .submit-zone strong { color: white; }
+  .btn-submit {
+    background: linear-gradient(135deg, #2E6DA4, #4A90C4);
+    color: white; border: none; border-radius: 12px; padding: 15px 48px;
+    font-size: 1rem; font-weight: 700; font-family: 'Inter', sans-serif;
+    cursor: pointer; box-shadow: 0 4px 18px rgba(46,109,164,0.45);
+    transition: transform 0.15s, box-shadow 0.15s; letter-spacing: 0.02em;
+  }
+  .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(46,109,164,0.55); }
+
+  .formspree-note { font-size: 0.72rem; color: rgba(255,255,255,0.4); margin-top: 12px; }
+  .formspree-note a { color: var(--mid-blue); text-decoration: none; }
+
+  /* ── LEGEND ── */
+  .legend-card {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px; padding: 16px 20px; margin-bottom: 20px;
+  }
+  .legend-title { font-size: 0.72rem; font-weight: 700; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+  .legend-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .legend-item { font-size: 0.72rem; color: rgba(255,255,255,0.6); background: rgba(255,255,255,0.06); border-radius: 6px; padding: 4px 10px; }
+  .legend-item strong { color: rgba(255,255,255,0.85); }
+
+  /* ── MULTI-SELECT DROPDOWN ── */
+  .ms-wrap {
+    position: relative;
+    width: 100%;
+  }
+  .ms-trigger {
+    border: 1.5px solid var(--gray-200);
+    border-radius: 5px;
+    padding: 5px 8px;
+    font-size: 0.75rem;
+    background: white;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 4px;
+    min-height: 36px;
+    transition: border-color 0.15s;
+  }
+  .ms-trigger:hover { border-color: var(--blue); }
+  .ms-tags {
+    color: var(--gray-500);
+    font-size: 0.72rem;
+    line-height: 1.4;
+    flex: 1;
+    word-break: break-word;
+  }
+  .ms-tags.has-selection { color: var(--navy); font-weight: 500; }
+  .ms-arrow { font-size: 0.65rem; color: var(--gray-500); flex-shrink: 0; padding-top: 2px; transition: transform 0.2s; }
+  .ms-wrap.open .ms-arrow { transform: rotate(180deg); }
+  .ms-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 500;
+    background: white;
+    border: 1.5px solid var(--blue);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(27,58,92,0.18);
+    padding: 6px 4px;
+    width: 220px;
+    max-height: 260px;
+    overflow-y: auto;
+  }
+  .ms-wrap.open .ms-dropdown { display: block; }
+  .ms-opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.12s;
+    font-size: 0.8rem;
+    color: var(--gray-700);
+  }
+  .ms-opt:hover { background: var(--sky-light); }
+  .ms-opt input[type="checkbox"] {
+    accent-color: var(--blue);
+    width: 14px; height: 14px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .ms-opt:has(input:checked) { background: var(--sky); color: var(--navy); font-weight: 500; }
+
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-badge">📋</div>
+  <div class="header-text">
+    <h1>SwitchPoint CRC</h1>
+    <p>WEEKLY CASELOAD ROSTER — ONE SUBMISSION PER CASE MANAGER</p>
+  </div>
+  <div class="header-right">
+    <div class="client-counter">Clients: <span id="clientCount">1</span></div>
+    <div class="header-pill">Confidential</div>
+  </div>
+</header>
+
+<div class="wrapper">
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap">
+    <div class="progress-label" id="progressLabel">Fill in all required fields, then submit</div>
+    <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+  </div>
+
+  <!-- BANNERS -->
+  <div class="banner success" id="successBanner">✅ Your email client is opening with the completed roster. Send the email to submit to Patty.</div>
+  <div class="banner error"   id="errorBanner"></div>
+
+  <!-- LEGEND -->
+  <div class="legend-card">
+    <div class="legend-title">Abbreviation Key</div>
+    <div class="legend-grid">
+      <div class="legend-item"><strong>HMIS</strong> = Client HMIS #</div>
+      <div class="legend-item"><strong>Hsg</strong> = Housing Status: H=Housed, T=Transitional, U=Unsheltered, ?=Unknown</div>
+      <div class="legend-item"><strong>Method</strong> = Contact method</div>
+      <div class="legend-item"><strong>Result</strong> = Contact outcome</div>
+      <div class="legend-item"><strong>Eng</strong> = Engagement level</div>
+      <div class="legend-item"><strong>Risk</strong> = Risk level + change vs last week</div>
+      <div class="legend-item"><strong>Next Appt</strong> = Next scheduled contact</div>
+    </div>
+  </div>
+
+  <form id="mainForm" action="#" method="POST" onsubmit="handleSubmit(event)">
+    <!-- ── CASE MANAGER INFO ── -->
+    <div class="info-card">
+      <div class="info-card-header">
+        <div class="section-num" style="width:26px;height:26px;background:var(--mid-blue);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;color:white;flex-shrink:0;">CM</div>
+        <h2 style="color:white;font-size:0.9rem;font-weight:600;margin-left:8px;">Case Manager Information</h2>
+      </div>
+      <div class="info-card-body">
+        <div class="top-grid">
+          <div class="field-group">
+            <label>Case Manager Name <span class="req">*</span></label>
+            <input type="text" name="CM Name" id="cmName" required placeholder="First Last" oninput="updateSubject();updateProgress()">
+          </div>
+          <div class="field-group">
+            <label>Supervisor <span class="req">*</span></label>
+            <input type="text" name="Supervisor" required placeholder="Supervisor name" oninput="updateProgress()">
+          </div>
+          <div class="field-group">
+            <label>Program / Unit <span class="req">*</span></label>
+            <input type="text" name="Program Unit" required placeholder="e.g. Rapid Rehousing" oninput="updateProgress()">
+          </div>
+          <div class="field-group">
+            <label>Week of (auto → Monday) <span class="req">*</span></label>
+            <input type="date" name="Week Of" id="weekOfPicker" required onchange="snapToMonday();updateSubject();updateProgress()">
+          </div>
+          <div class="field-group">
+            <label>Date Submitted</label>
+            <input type="date" name="Date Submitted" id="submitDate" readonly>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ROSTER TABLE ── -->
+    <div class="table-card">
+      <div class="table-card-header">
+        <h2>Client Weekly Roster</h2>
+        <span>All highlighted columns required for each client</span>
+      </div>
+      <div class="table-scroll">
+        <table class="roster" id="rosterTable">
+          <thead>
+            <tr>
+              <th class="col-num">#</th>
+              <th class="col-hmis">HMIS # <span class="req" style="color:#f87171">*</span></th>
+              <th class="col-name">First Name <span class="req" style="color:#f87171">*</span></th>
+              <th class="col-hsg">Housing Status <span class="req" style="color:#f87171">*</span></th>
+              <th class="col-date">Contact Date <span class="req" style="color:#f87171">*</span></th>
+              <th class="col-time">Time <span class="req" style="color:#f87171">*</span></th>
+              <th class="col-dur">Mins <span class="req" style="color:#f87171">*</span></th>
+              <th class="col-meth">Method <span class="req" style="color:#f87171">*</span></th>
+              <th class="col-rslt">Contact Result <span class="req" style="color:#f87171">*</span></th>
+              <th class="col-eng">Engagement <span class="req" style="color:#f87171">*</span></th>
+              <th class="col-risk">Risk Level <span class="req" style="color:#f87171">*</span></th>
+              <th class="col-chng">Risk Change <span class="req" style="color:#f87171">*</span></th>
+              <th class="col-svc">Services Provided <span class="req" style="color:#f87171">*</span></th>
+              <th class="col-barr">Barriers</th>
+              <th class="col-goal">Top Goal / Status <span class="req" style="color:#f87171">*</span></th>
+              <th class="col-next">Next Appt <span class="req" style="color:#f87171">*</span></th>
+              <th class="col-notes">Case Notes <span class="req" style="color:#f87171">*</span></th>
+              <th class="col-patty">For Patty</th>
+              <th style="width:30px;"></th>
+            </tr>
+          </thead>
+          <tbody id="rosterBody">
+            <!-- rows injected by JS -->
+          </tbody>
+        </table>
+      </div>
+      <div style="padding:10px 16px;">
+        <button type="button" class="add-row-btn" onclick="addRow()">+ Add Client Row</button>
+      </div>
+    </div>
+
+    <!-- ── SUBMIT ── -->
+    <div class="submit-zone">
+      <p>One submission covers your entire caseload for the week.<br>Clicking submit will open your email client with the completed report addressed to <strong>patty.james@switchpointcrc.org</strong></p>
+      <button type="submit" class="btn-submit" id="submitBtn">📤 Submit Weekly Roster</button>
+    </div>
+  </form>
+</div>
+
+<script>
+// ─────────────────────────────────────────
+//  DATA
+// ─────────────────────────────────────────
+const HOUSING = ['Housed','Transitional','Unsheltered','Unknown'];
+const METHODS = ['In-Person – Office','In-Person – Home Visit','In-Person – Community','Phone Call','Video Call','Text Message'];
+const RESULTS = ['Successful – Engaged','No Answer / No Show','Refused to Engage','Left Voicemail','Unable to Locate','Third Party Only'];
+const ENGAGE  = ['Highly Engaged','Moderately Engaged','Minimally Engaged','Disengaged','Crisis State'];
+const RISK    = ['Low','Moderate','High','Critical'];
+const CHANGE  = ['Improved','Same','Declined','New Client'];
+const SERVICES = ['Benefits/SNAP/Medicaid','Housing search','Transportation','Employment support','Mental health','Substance use','Medical care','Legal advocacy','Life skills','Family reunification','Childcare/school','Crisis intervention','Food assistance','Clothing/hygiene','ID/documents','No services this week','Other'];
+const BARRIERS = ['Mental health','Substance use','Domestic violence','Incarceration','Hospitalization','No housing','Transportation','Child welfare','Language barrier','Medical/physical','Distrust','Financial/debt','No ID/docs','Disengaged','Cognitive barrier','None'];
+const GOAL_STATUS = ['Not Started','In Progress','Completed','Stalled','Modified'];
+
+let rowCount = 0;
+
+function sel(name, opts, r) {
+  const req = r ? 'required' : '';
+  return `<select name="${name}" ${req} onchange="updateProgress()" class="${r?'req-field':''}">
+    <option value="">—</option>
+    ${opts.map(o=>`<option>${o}</option>`).join('')}
+  </select>`;
+}
+
+function multiSel(name, opts) {
+  const id = `ms_${name.replace(/\W/g,'_')}`;
+  const checkboxes = opts.map(o =>
+    `<label class="ms-opt"><input type="checkbox" name="${name}" value="${o}" onchange="updateTags('${id}');updateProgress()"><span>${o}</span></label>`
+  ).join('');
+  return `<div class="ms-wrap" id="${id}">
+    <div class="ms-trigger" onclick="toggleDropdown('${id}')">
+      <span class="ms-tags" id="${id}_tags">None selected</span>
+      <span class="ms-arrow">▾</span>
+    </div>
+    <div class="ms-dropdown" id="${id}_drop">
+      ${checkboxes}
+    </div>
+  </div>`;
+}
+
+function inp(name, type, req, placeholder) {
+  const r = req ? 'required' : '';
+  const cls = req ? 'req-field' : '';
+  if (type === 'textarea') {
+    return `<textarea name="${name}" ${r} placeholder="${placeholder||''}" rows="3" oninput="updateProgress()" class="${cls}"></textarea>`;
+  }
+  return `<input type="${type}" name="${name}" ${r} placeholder="${placeholder||''}" oninput="updateProgress()" onchange="updateProgress()" class="${cls}">`;
+}
+
+function addRow(data) {
+  rowCount++;
+  const n = rowCount;
+  const tbody = document.getElementById('rosterBody');
+  const tr = document.createElement('tr');
+  tr.id = `row-${n}`;
+  tr.innerHTML = `
+    <td class="col-num">${n}</td>
+    <td class="col-hmis">${inp(`R${n}_HMIS`,'text',true,'e.g. 123456')}</td>
+    <td class="col-name">${inp(`R${n}_Name`,'text',true,'First name')}</td>
+    <td class="col-hsg">${sel(`R${n}_Housing`,HOUSING,true)}</td>
+    <td class="col-date">${inp(`R${n}_Date`,'date',true,'')}</td>
+    <td class="col-time">${inp(`R${n}_Time`,'time',true,'')}</td>
+    <td class="col-dur">${inp(`R${n}_Duration`,'number',true,'')}</td>
+    <td class="col-meth">${sel(`R${n}_Method`,METHODS,true)}</td>
+    <td class="col-rslt">${sel(`R${n}_Result`,RESULTS,true)}</td>
+    <td class="col-eng">${sel(`R${n}_Engagement`,ENGAGE,true)}</td>
+    <td class="col-risk">${sel(`R${n}_Risk`,RISK,true)}</td>
+    <td class="col-chng">${sel(`R${n}_RiskChange`,CHANGE,true)}</td>
+    <td class="col-svc">${multiSel(`R${n}_Services`,SERVICES)}</td>
+    <td class="col-barr">${multiSel(`R${n}_Barriers`,BARRIERS)}</td>
+    <td class="col-goal" style="display:flex;flex-direction:column;gap:4px;padding:5px;">
+      ${inp(`R${n}_Goal`,'text',true,'Current top goal…')}
+      ${sel(`R${n}_GoalStatus`,GOAL_STATUS,true)}
+    </td>
+    <td class="col-next">${inp(`R${n}_NextAppt`,'date',true,'')}</td>
+    <td class="col-notes">${inp(`R${n}_CaseNotes`,'textarea',true,'Observations, mood, session summary…')}</td>
+    <td class="col-patty">${inp(`R${n}_ForPatty`,'textarea',false,'Anything Patty should know…')}</td>
+    <td style="text-align:center;vertical-align:middle;">
+      <button type="button" class="remove-btn" onclick="removeRow(${n})" title="Remove row">✕</button>
+    </td>
+  `;
+  tbody.appendChild(tr);
+  document.getElementById('clientCount').textContent = tbody.rows.length;
+  updateProgress();
+}
+
+function removeRow(n) {
+  const row = document.getElementById(`row-${n}`);
+  if (row) row.remove();
+  // Re-number visible rows
+  const rows = document.querySelectorAll('#rosterBody tr');
+  rows.forEach((r, i) => { r.cells[0].textContent = i + 1; });
+  document.getElementById('clientCount').textContent = rows.length;
+  updateProgress();
+}
+
+// ─────────────────────────────────────────
+//  SNAP TO MONDAY
+// ─────────────────────────────────────────
+function snapToMonday() {
+  const picker = document.getElementById('weekOfPicker');
+  if (!picker.value) return;
+  const [y,m,d] = picker.value.split('-').map(Number);
+  const dt = new Date(y, m-1, d);
+  const dow = dt.getDay();
+  const diff = dow === 0 ? -6 : 1 - dow;
+  dt.setDate(dt.getDate() + diff);
+  const mm = String(dt.getMonth()+1).padStart(2,'0');
+  const dd = String(dt.getDate()).padStart(2,'0');
+  picker.value = `${dt.getFullYear()}-${mm}-${dd}`;
+}
+
+// ─────────────────────────────────────────
+//  EMAIL SUBJECT
+// ─────────────────────────────────────────
+function updateSubject() {
+  const cm   = document.getElementById('cmName').value || 'Unknown CM';
+  const week = document.getElementById('weekOfPicker').value || '';
+  document.getElementById('emailSubject').value = `Weekly Caseload Roster – ${cm} – Week of ${week}`;
+}
+
+// ─────────────────────────────────────────
+//  PROGRESS
+// ─────────────────────────────────────────
+function updateProgress() {
+  const required = document.querySelectorAll('[required]');
+  let total = required.length, done = 0;
+  required.forEach(el => {
+    if (el.value && el.value.trim()) done++;
+  });
+  const pct = total > 0 ? Math.round((done/total)*100) : 0;
+  document.getElementById('progressBar').style.width = `${pct}%`;
+  document.getElementById('progressLabel').textContent = `${done} of ${total} required fields completed`;
+}
+
+// ─────────────────────────────────────────
+//  VALIDATE
+// ─────────────────────────────────────────
+function validateAll() {
+  // Clear previous
+  document.querySelectorAll('.invalid').forEach(el => el.classList.remove('invalid'));
+
+  const missing = [];
+  // Top CM fields
+  ['cmName','weekOfPicker'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el.value.trim()) { el.classList.add('invalid'); missing.push(el.name || id); }
+  });
+  document.querySelectorAll('.info-card input[required]').forEach(el => {
+    if (!el.value.trim()) { el.classList.add('invalid'); missing.push(el.name); }
+  });
+
+  // Table rows
+  const rows = document.querySelectorAll('#rosterBody tr');
+  if (rows.length === 0) missing.push('At least one client row');
+
+  rows.forEach((row, i) => {
+    row.querySelectorAll('input[required], select[required], textarea[required]').forEach(el => {
+      if (!el.value || !el.value.trim()) {
+        el.classList.add('invalid');
+        missing.push(`Row ${i+1}: ${el.name}`);
+      }
+    });
+  });
+
+  return missing;
+}
+
+// ─────────────────────────────────────────
+//  SUBMIT
+// ─────────────────────────────────────────
+function handleSubmit(e) {
+  e.preventDefault();
+  const missing = validateAll();
+
+  if (missing.length > 0) {
+    const banner = document.getElementById('errorBanner');
+    const preview = missing.slice(0,6).join(', ') + (missing.length > 6 ? ` + ${missing.length-6} more` : '');
+    banner.innerHTML = `⚠️ Please complete all required fields before submitting.<br><small style="font-weight:400">Missing: ${preview}</small>`;
+    banner.classList.add('show');
+    banner.scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+
+  document.getElementById('errorBanner').classList.remove('show');
+
+  // Build email body from all form fields
+  const form = document.getElementById('mainForm');
+  const data = new FormData(form);
+  const cm   = (document.getElementById('cmName') || {}).value || 'Case Manager';
+  const week = (document.getElementById('weekOfPicker') || {}).value || '';
+
+  let body = `WEEKLY CASELOAD ROSTER\n`;
+  body += `Case Manager: ${cm}\n`;
+  body += `Week of: ${week}\n`;
+  body += `Date Submitted: ${document.getElementById('submitDate').value}\n\n`;
+
+  // Collect all rows
+  const rows = document.querySelectorAll('#rosterBody tr');
+  rows.forEach((row, i) => {
+    body += `--- CLIENT ${i+1} ---\n`;
+    row.querySelectorAll('input, select, textarea').forEach(el => {
+      if (!el.name) return;
+      if (el.type === 'checkbox' && !el.checked) return;
+      const label = el.name.replace(/^R\d+_/, '').replace(/_/g, ' ');
+      if (el.value) body += `${label}: ${el.value}\n`;
+    });
+    body += `\n`;
+  });
+
+  const subject = encodeURIComponent(`Weekly Caseload Roster – ${cm} – Week of ${week}`);
+  const mailBody = encodeURIComponent(body);
+  window.location.href = `mailto:patty.james@switchpointcrc.org?subject=${subject}&body=${mailBody}`;
+
+  // Show success
+  document.getElementById('successBanner').classList.add('show');
+  document.getElementById('successBanner').scrollIntoView({behavior:'smooth', block:'center'});
+  document.getElementById('submitBtn').textContent = '✅ Email Client Opened!';
+  document.getElementById('submitBtn').style.background = 'linear-gradient(135deg, #2A7A4F, #34a866)';
+  document.getElementById('progressBar').style.width = '100%';
+  document.getElementById('progressLabel').textContent = '✅ Opening your email client…';
+}
+
+
+// ── MULTI-SELECT HELPERS ──
+function toggleDropdown(id) {
+  const wrap = document.getElementById(id);
+  const isOpen = wrap.classList.contains('open');
+  // Close all others first
+  document.querySelectorAll('.ms-wrap.open').forEach(w => {
+    if (w.id !== id) w.classList.remove('open');
+  });
+  wrap.classList.toggle('open', !isOpen);
+}
+
+function updateTags(id) {
+  const wrap = document.getElementById(id);
+  const checked = wrap.querySelectorAll('input[type="checkbox"]:checked');
+  const tagsEl = document.getElementById(`${id}_tags`);
+  if (checked.length === 0) {
+    tagsEl.textContent = 'None selected';
+    tagsEl.classList.remove('has-selection');
+  } else {
+    tagsEl.textContent = Array.from(checked).map(c => c.value).join(', ');
+    tagsEl.classList.add('has-selection');
+  }
+}
+
+// Close dropdowns when clicking outside
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.ms-wrap')) {
+    document.querySelectorAll('.ms-wrap.open').forEach(w => w.classList.remove('open'));
+  }
+});
+
+// ─────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────
+document.getElementById('submitDate').value = new Date().toISOString().split('T')[0];
+
+// Start with 5 rows so it doesn't look empty
+for (let i = 0; i < 5; i++) addRow();
+</script>
+</body>
+</html>
